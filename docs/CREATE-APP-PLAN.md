@@ -31,7 +31,7 @@ Statuses: pending · in-progress · awaiting-evidence · done · deferred: <reas
 | 2026-09-03 | 1 | Usar la revisión semanal como experimento central | Es el momento donde Nicolás necesita convertir señales en decisiones. |
 | 2026-09-03 | 2 | Diseñar un cockpit oscuro, denso y progresivo | Mantiene coherencia con Empresa OS y prioriza estado, evidencia y próxima acción. |
 | 2026-09-03 | 2 | Toda cifra inicial se identifica como demostración | Evita que actividad simulada se confunda con desempeño real. |
-| 2026-09-03 | Architecture preview | Encapsular datos detrás de un repositorio | Permite sustituir demo por Google Drive, Metricool y Supabase sin reescribir la UI. |
+| 2026-09-03 | Architecture preview | Encapsular datos detrás de un repositorio | Permite sustituir demo por Google Drive, GHL y Supabase sin reescribir la UI. |
 | 2026-09-03 | Quality | Incluir un consejo final como compuerta visible | Hace explícitos hallazgos, evidencia y decisión de salida sin prometer viralidad. |
 | 2026-09-03 | Security | Reutilizar Supabase Auth y limitar el centro a perfiles admin activos | Evita una contraseña paralela y conserva MFA cuando está habilitado. |
 | 2026-09-03 | Release | Generar `dist/viral.html` desde la aplicación nueva y conservar el `viral.html` fuente | Vercel prioriza archivos estáticos; así se reemplaza la ruta sin destruir el piloto recuperable. |

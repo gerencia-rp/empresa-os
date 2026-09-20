@@ -12,18 +12,20 @@ const configured = growthIntegrationReadiness({
   GOOGLE_DRIVE_CLIENT_EMAIL: 'service@example.invalid',
   GOOGLE_DRIVE_PRIVATE_KEY: 'PRIVATE-SECRET',
   GOOGLE_DRIVE_ROOT_FOLDER_ID: 'folder-secret',
-  METRICOOL_API_TOKEN: 'TOKEN-SECRET',
-  METRICOOL_USER_ID: 'user-secret',
-  METRICOOL_BLOG_ID: 'blog-secret'
+  GHL_PRIVATE_INTEGRATION_TOKEN: 'TOKEN-SECRET',
+  GHL_LOCATION_ID: 'location-secret',
+  GHL_CALENDAR_ID: 'calendar-secret',
+  GHL_DRAFT_WRITES_ENABLED: 'true'
 });
 
 assert.ok(configured.filter(item => item.id !== 'supabase-auth').every(item => item.status === 'configured'));
 const responseShape = JSON.stringify(configured);
-for (const secret of ['PRIVATE-SECRET', 'folder-secret', 'TOKEN-SECRET', 'user-secret', 'blog-secret']) {
+for (const secret of ['PRIVATE-SECRET', 'folder-secret', 'TOKEN-SECRET', 'location-secret', 'calendar-secret']) {
   assert.equal(responseShape.includes(secret), false, 'La respuesta nunca debe reflejar secretos');
 }
 assert.match(responseShape, /GOOGLE_DRIVE_CLIENT_EMAIL/);
-assert.match(responseShape, /METRICOOL_API_TOKEN/);
+assert.match(responseShape, /GHL_PRIVATE_INTEGRATION_TOKEN/);
+assert.equal(configured.find(item => item.id === 'ghl').publicationAuthorized, false);
 
 const catalog = growthAgentCatalog();
 assert.equal(catalog.length, 9, 'El equipo ejecutable debe contener nueve agentes');

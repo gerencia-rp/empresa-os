@@ -31,7 +31,7 @@
   const state = {
     view: 'today', mode: 'demo', snapshot: null, repository: null, loading: false,
     teamFilter: 'Todos', pieceFilter: 'Pendientes', qaFilter: 'Todos', signalFilter: 'Todos', authClient: null,
-    integrationCheck: { checkedAt: null, source: 'pending', error: null }, researchCheck: { checkedAt: null, error: null },
+    integrationCheck: { checkedAt: null, source: 'pending', error: null }, ghlCheck: { checkedAt: null, error: null }, ghlOverview: null, researchCheck: { checkedAt: null, error: null },
     agentRuntime: { configured: false, fixture: false, catalog: [] }, agentRuns: [], agentClient: null, agentBrief: '', runningAll: false, activeBatchId: null
   };
 
@@ -250,6 +250,7 @@
       state.snapshot = await state.repository.getSnapshot();
       if (!state.agentBrief) state.agentBrief = state.snapshot.agentTest.brief;
       await loadIntegrationReadiness();
+      await loadGhlOverview();
       await loadPublicResearch();
       $('#app-status').innerHTML = '';
       updateCounts();
@@ -288,10 +289,43 @@
       : step);
   }
 
+  async function loadGhlOverview(force) {
+    const integration = state.snapshot.integrations.find(item => item.id === 'ghl');
+    if (!integration || integration.status === 'not_configured') {
+      state.ghlOverview = null;
+      state.ghlCheck = { checkedAt: null, error: null };
+      return;
+    }
+    if (!force && integration.status === 'verified' && state.ghlOverview) return;
+    const client = new window.GrowthIntegrations.GrowthIntegrationClient({ authClient: state.authClient, localPreview: isLocalPreview() });
+    try {
+      const overview = await client.getGhlOverview();
+      if (!overview) return;
+      state.ghlOverview = overview;
+      state.ghlCheck = { checkedAt: overview.checkedAt, error: null };
+      Object.assign(integration, {
+        status: 'verified',
+        detail: `Lectura server-side confirmada: ${formatNumber(overview.social?.accounts || 0)} cuentas sociales y ${formatNumber(overview.social?.postsSampled || 0)} posts muestreados. Publicación bloqueada.`,
+        capabilities: (integration.capabilities || []).map(capability => {
+          const liveId = { 'social-read': 'social', 'conversations-read': 'conversations', 'leads-read': 'leads', 'calendar-read': 'calendars' }[capability.id];
+          const live = (overview.capabilities || []).find(item => item.id === liveId);
+          if (capability.id === 'draft-write') return { ...capability, status: overview.draftWritesEnabled ? 'configured' : 'blocked' };
+          if (capability.id === 'publish') return { ...capability, status: 'blocked' };
+          return live ? { ...capability, status: live.status, detail: live.detail } : capability;
+        })
+      });
+    } catch (error) {
+      state.ghlOverview = null;
+      state.ghlCheck = { checkedAt: null, error: error.message || 'No pudimos verificar GHL.' };
+      integration.status = 'unverified';
+      integration.detail = state.ghlCheck.error;
+    }
+  }
+
   function researchBrief(research) {
     const best = research?.youtube?.topShorts?.[0];
     const transcribed = research?.youtube?.transcripts?.filter(item => item.transcriptStatus === 'available').length || 0;
-    return `Corrida operativa sobre investigación pública verificada el ${new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(research.collectedAt))}. Analizar el desempeño público visible de @soynicolaslara y @Flippingrentalss. YouTube: mejor Short visible “${best?.title || 'sin dato'}” con ${formatNumber(best?.views || 0)} vistas; ${transcribed} transcripciones disponibles dentro de research. Crear una semana completa para Instagram, TikTok, YouTube, LinkedIn y X: conceptos, guiones/copies nativos, carrusel, CTA con recurso, nutrición, experimento medible y siguientes acciones. Usar como hechos únicamente research; tratar funnel, calendario, señales y métricas del escenario como demo. No publicar ni fingir Metricool, Drive, conversaciones, retención o conversiones.`;
+    return `Corrida operativa sobre investigación pública verificada el ${new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(research.collectedAt))}. Analizar el desempeño público visible de @soynicolaslara y @Flippingrentalss. YouTube: mejor Short visible “${best?.title || 'sin dato'}” con ${formatNumber(best?.views || 0)} vistas; ${transcribed} transcripciones disponibles dentro de research. Crear una semana completa para Instagram, TikTok, YouTube, LinkedIn y X: conceptos, guiones/copies nativos, carrusel, CTA con recurso, nutrición, experimento medible y siguientes acciones. Usar como hechos únicamente research; tratar funnel, calendario, señales y métricas del escenario como demo. No publicar ni fingir GHL, Drive, conversaciones, retención o conversiones.`;
   }
 
   async function loadPublicResearch(force) {
@@ -351,13 +385,21 @@
     const checked = check.checkedAt
       ? `Comprobado en servidor: ${new Intl.DateTimeFormat('es-AR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(check.checkedAt))}`
       : check.source === 'local-preview' ? 'Vista local: no se consultó producción' : check.error || 'Verificación no disponible';
-    return `<div class="connection-grid">${state.snapshot.integrations.map(item => `
+    return `<div class="connection-grid">${state.snapshot.integrations.map(item => {
+      const overview = item.id === 'ghl' ? state.ghlOverview : null;
+      return `
       <article class="connection-card ui-card">
         <div class="connection-head"><div><span class="section-kicker">${esc(item.id)}</span><h3>${esc(item.name)}</h3></div>${statusDot(item.status, integrationStatusText(item.status))}</div>
         <p>${esc(item.purpose)}</p>
         <small>${esc(item.detail || item.action || 'Requiere configuración externa.')}</small>
+        ${overview ? `<div class="connection-evidence"><span>${formatNumber(overview.social?.accounts || 0)} cuentas</span><span>${formatNumber(overview.social?.postsSampled || 0)} posts</span><span>${formatNumber(overview.conversations?.total || 0)} conversaciones</span><span>${formatNumber(overview.leads?.total || 0)} oportunidades</span></div>` : ''}
+        ${item.capabilities?.length ? `<div class="capability-list">${item.capabilities.map(capability => `<div><span>${esc(capability.label)}</span>${statusDot(capability.status, integrationStatusText(capability.status))}</div>`).join('')}</div>` : ''}
         ${item.required && item.required.length ? `<details><summary>Ver requisitos</summary><ul>${item.required.map(name => `<li><code>${esc(name)}</code></li>`).join('')}</ul></details>` : ''}
-      </article>`).join('')}</div><p class="connection-check">${icon('lock', 12)} ${esc(checked)}. “Configurado” solo confirma presencia de variables; no equivale a una conexión probada.</p>`;
+        ${item.optional && item.optional.length ? `<details><summary>Variables opcionales</summary><ul>${item.optional.map(name => `<li><code>${esc(name)}</code></li>`).join('')}</ul></details>` : ''}
+        ${item.activationSteps?.length ? `<details><summary>Cómo activarlo sin exponer secretos</summary><ol>${item.activationSteps.map(step => `<li>${esc(step)}</li>`).join('')}</ol></details>` : ''}
+        ${item.id === 'ghl' && item.status !== 'not_configured' ? `<button class="btn" type="button" data-action="refresh-ghl">${icon('refresh', 13)} Probar lectura GHL</button>` : ''}
+      </article>`;
+    }).join('')}</div><p class="connection-check">${icon('lock', 12)} ${esc(checked)}. “Configurado” solo confirma presencia de variables; no equivale a una conexión probada.</p>`;
   }
 
   function renderToday() {
@@ -385,7 +427,7 @@
               </div>
             </article>`).join('')}</div>
         </div>
-        <aside class="panel ui-card today-side"><span class="section-kicker">Salida segura de hoy</span><h2>Preparar, no publicar</h2><p>Mientras Drive y Metricool sigan sin verificar, la salida correcta es revisar, aprobar y exportar un paquete manual. Ningún botón de esta aplicación publica contenido.</p><button class="btn btn-primary btn-wide" type="button" data-action="open-step" data-view="calendar">Preparar entrega manual</button><div class="today-rule">${icon('shield-check', 14)} El Consejo de calidad conserva la última palabra antes de cualquier salida.</div></aside>
+        <aside class="panel ui-card today-side"><span class="section-kicker">Salida segura de hoy</span><h2>Preparar, no publicar</h2><p>Mientras Drive y GHL no tengan lectura verificada, la salida correcta es revisar, aprobar y exportar un paquete manual. Aun con GHL activo, esta aplicación solo podrá crear borradores; publicar seguirá bloqueado.</p><button class="btn btn-primary btn-wide" type="button" data-action="open-step" data-view="calendar">Preparar entrega manual</button><div class="today-rule">${icon('shield-check', 14)} El Consejo de calidad conserva la última palabra antes de cualquier salida.</div></aside>
       </section>
       <section id="connections"><div class="section-head"><div><span class="section-kicker">Estado real del entorno</span><h2>Conexiones y bloqueos</h2><p>La aplicación consulta el servidor después de validar la sesión y nunca devuelve secretos.</p></div></div>${renderIntegrationCards()}</section>
     </div>`;
@@ -599,10 +641,10 @@
     const days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
     const slots = ['Mañana', 'Mediodía', 'Tarde'];
     const at = (day, slot) => data.calendar.filter(item => item.day === day && (slot === 'Mañana' ? Number(item.time.split(':')[0]) < 11 : slot === 'Mediodía' ? Number(item.time.split(':')[0]) < 15 : Number(item.time.split(':')[0]) >= 15));
-    const metricool = data.integrations.find(item => item.id === 'metricool');
+    const ghl = data.integrations.find(item => item.id === 'ghl');
     const drive = data.integrations.find(item => item.id === 'drive');
     return `<div class="stack">
-      <section class="calendar-gate ui-card"><div><span class="section-kicker">Salida controlada</span><h2>Adaptaciones y dependencias visibles</h2><p>El estado “programada” es parte del escenario: no implica conexión con Metricool ni activo disponible en Drive.</p><div class="calendar-deps"><span>${statusDot(metricool?.status || 'not_configured', `Metricool · ${integrationStatusText(metricool?.status || 'not_configured')}`)}</span><span>${statusDot(drive?.status || 'not_configured', `Drive · ${integrationStatusText(drive?.status || 'not_configured')}`)}</span></div></div><div class="calendar-actions"><button class="btn btn-primary" type="button" data-action="export-week">${icon('download', 13)} Exportar paquete manual</button><button class="btn" type="button" disabled aria-describedby="publish-disabled-reason">Programar en Metricool</button><small id="publish-disabled-reason">Disponible solo después de configurar y probar la integración.</small></div></section>
+      <section class="calendar-gate ui-card"><div><span class="section-kicker">Salida controlada</span><h2>Adaptaciones y dependencias visibles</h2><p>El estado “programada” pertenece al escenario demo: no implica que exista un borrador o publicación en GHL ni un activo disponible en Drive.</p><div class="calendar-deps"><span>${statusDot(ghl?.status || 'not_configured', `GHL · ${integrationStatusText(ghl?.status || 'not_configured')}`)}</span><span>${statusDot(drive?.status || 'not_configured', `Drive · ${integrationStatusText(drive?.status || 'not_configured')}`)}</span></div></div><div class="calendar-actions"><button class="btn btn-primary" type="button" data-action="export-week">${icon('download', 13)} Exportar paquete manual</button><button class="btn" type="button" disabled aria-describedby="draft-disabled-reason">Crear borrador en GHL</button><small id="draft-disabled-reason">Requiere contenido real, destino validado y una aprobación humana persistente; esta vista demo no los registra.</small><button class="btn" type="button" disabled aria-describedby="publish-disabled-reason">Publicar desde GHL</button><small id="publish-disabled-reason">Bloqueado: la aplicación no tiene una operación de publicación. Aprobar una pieza o crear un borrador nunca publica.</small></div></section>
       <section class="calendar-wrap"><div class="calendar-grid">
         <div class="calendar-cell calendar-head">Franja</div>${days.map(day => `<div class="calendar-cell calendar-head">${day}</div>`).join('')}
         ${slots.map(slot => `<div class="calendar-cell calendar-time">${slot}</div>${days.map(day => `<div class="calendar-cell">${at(day, slot).map(item => { const piece = data.pieces.find(candidate => candidate.id === item.pieceId); const platform = data.platforms.find(candidate => candidate.id === item.platform); return `<article class="calendar-item"><div class="calendar-meta"><span>${esc(item.time)} · ${esc(platform?.short || item.platform)}</span>${statusBadge(item.status)}</div><strong>${esc(piece?.title || 'Pieza sin detalle')}</strong></article>`; }).join('')}</div>`).join('')}`).join('')}
@@ -749,6 +791,14 @@
       await loadPublicResearch(true);
       render();
       toast(state.snapshot.research ? 'Fuentes públicas actualizadas. Los agentes usarán esta evidencia.' : state.researchCheck.error, state.snapshot.research ? undefined : 'error');
+      return;
+    }
+    if (action === 'refresh-ghl') {
+      target.disabled = true;
+      toast('Probando lecturas autorizadas de GHL…');
+      await loadGhlOverview(true);
+      render();
+      toast(state.ghlOverview ? 'GHL verificado. La publicación sigue bloqueada.' : state.ghlCheck.error, state.ghlOverview ? undefined : 'error');
       return;
     }
     if (action === 'reset-brief') { state.agentBrief = state.snapshot.agentTest.brief; render(); toast('Brief de demostración restaurado.'); return; }

@@ -257,7 +257,7 @@ Cuando la app esté lista, podés:
 
 Para versiones siguientes:
 
-- **Integración con Buffer/Metricool** — programar piezas desde la app
+- **Integración con GHL Social Planner** — preparar borradores revisables; publicación siempre separada y autorizada
 - **Analytics de IG/TT/YT** — pull de métricas reales vía API
 - **Editor visual de carruseles** — generar imágenes en Canva-style
 - **Voice clone** — generar voiceover con tu voz para los reels

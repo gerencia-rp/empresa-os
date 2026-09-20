@@ -44,6 +44,19 @@
       if (!response.ok || !payload.ok || !payload.research) throw new Error(payload.error || 'No pudimos actualizar las fuentes públicas.');
       return payload.research;
     }
+
+    async getGhlOverview() {
+      if (this.localPreview || !this.authClient) return null;
+      const { data } = await this.authClient.auth.getSession();
+      const token = data && data.session && data.session.access_token;
+      if (!token) throw new Error('No hay una sesión para verificar GHL.');
+      const response = await fetch('/api/brain-chat?resource=growth-ghl-overview', {
+        method: 'GET', headers: { Authorization: `Bearer ${token}` }, cache: 'no-store'
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.ok || !payload.overview) throw new Error(payload.error || 'No pudimos verificar GHL.');
+      return payload.overview;
+    }
   }
 
   function calendarExport(snapshot) {

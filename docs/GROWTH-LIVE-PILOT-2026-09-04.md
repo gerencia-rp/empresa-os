@@ -148,5 +148,4 @@ Registrar por pieza: plataforma, URL, fecha, formato, territorio, avatar, hook, 
 - Sustituir el ejemplo ficticio por un caso documentado o rotularlo durante toda la pieza.
 - Confirmar que la hoja esté disponible y que una persona sea responsable de enviarla.
 - No decir que el CTA “convierte”, que el ángulo “retiene” o que existe demanda probada: las vistas públicas no lo demuestran.
-- Conectar Metricool o importar exportaciones antes de atribuir rendimiento privado o ventas.
-
+- Verificar las lecturas GHL o importar exportaciones antes de atribuir rendimiento privado o ventas.

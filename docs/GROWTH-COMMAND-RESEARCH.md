@@ -271,7 +271,7 @@ Cada control puede aprobar o pedir mejora, debe registrar hallazgo y evidencia, 
 - El acceso directo a proveedores desde el navegador y el almacenamiento local de credenciales.
 - La publicación automática sin una aprobación humana visible.
 - La idea de que una misma pieza se distribuye idéntica en todos los canales.
-- Cualquier afirmación que presente memoria, OCR, RAG, Metricool, Drive o Supabase como conectado antes de verificarlo.
+- Cualquier afirmación que presente memoria, OCR, RAG, GHL, Drive o Supabase como conectado antes de verificarlo.
 
 ## Decisiones para la primera entrega nueva
 
@@ -289,7 +289,7 @@ Cada control puede aprobar o pedir mejora, debe registrar hallazgo y evidencia, 
 | Prioridad | Decisión | Responsable | Evidencia necesaria |
 |---|---|---|---|
 | Alta | Definir quién puede aprobar y qué acciones requieren doble confirmación | Nicolás | Una revisión semanal real |
-| Alta | Elegir la fuente de verdad de calendario y publicación | Nicolás + implementación | Comparación Metricool/Supabase y flujo actual |
+| Resuelta | Usar GHL como fuente de registro de calendario, Social Planner y métricas | Nicolás + implementación | ADR-021; lecturas server-side y publicación bloqueada |
 | Alta | Definir criterios reales de lead calificado, agenda y venta atribuida | Nicolás + ventas | Muestra de conversaciones y pipeline |
 | Media | Acordar taxonomía final de avatares, ángulos y ofertas | Nicolás + estrategia | Resultados por segmento |
 | Media | Diseñar política de retención y privacidad para conversaciones | Nicolás + implementación | Requisitos legales y operativos |

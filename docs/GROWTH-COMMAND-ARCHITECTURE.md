@@ -25,9 +25,13 @@ growth-command.html
                 inferencia autenticada y salida normalizada por agente
         +-- api/brain-chat?resource=growth-content-research
                 perfiles públicos, ranking visible de YouTube y transcripciones
+        +-- api/brain-chat?resource=growth-ghl-overview
+                lecturas GHL sanitizadas, solo para admin activo
+        +-- api/brain-chat?resource=growth-ghl-draft
+                creación opt-in de borradores; nunca publica
 
-Adaptadores externos, todavía no conectados:
-Google Drive | Metricool | Supabase Growth
+Adaptadores externos:
+Google Drive | GHL | Supabase Growth
 ```
 
 La interfaz depende de un contrato de repositorio, no de un proveedor. La implementación demo expone:
@@ -54,7 +58,7 @@ Los adaptadores futuros deberán implementar el mismo comportamiento y agregar c
 
 El centro puede consultar, con autenticación administradora, las superficies públicas documentadas de `@soynicolaslara` y `@Flippingrentalss`. El recolector usa destinos fijos —no acepta URLs del usuario— y devuelve fecha de consulta, alcance de la muestra, perfiles, vistas visibles, enlaces y hasta cuatro transcripciones públicas de los Shorts líderes. Esa evidencia entra al contrato de agentes bajo `snapshot.research`.
 
-El modo resultante es **mixto**: únicamente `research` se considera evidencia real; embudo, calendario, señales editoriales y métricas privadas continúan siendo demostración. La lectura pública no sustituye Metricool ni YouTube Studio porque no expone retención, guardados, CTR, leads, agendas, ventas o atribución. Las transcripciones automáticas requieren revisión humana.
+El modo resultante es **mixto**: únicamente `research` se considera evidencia real mientras GHL no tenga una lectura server-side verificada; embudo, calendario, señales editoriales y métricas privadas continúan siendo demostración. La lectura pública no sustituye GHL ni YouTube Studio porque no expone retención, guardados, CTR, leads, agendas, ventas o atribución. Las transcripciones automáticas requieren revisión humana. Radar conserva fuentes públicas y puede usar GHL Social Listening como fuente manual visible; no existe aquí una lectura automatizada de Social Listening porque no se documentó un endpoint público para ese tablero.
 
 YouTube e Instagram pueden bloquear lecturas desde centros de datos. Para los cuatro Shorts líderes y el conteo público de Instagram existe una línea base verificada y fechada que solo actúa como respaldo del mismo recurso exacto. La respuesta identifica esa procedencia; nunca convierte un bloqueo en cero ni llama “en vivo” al respaldo.
 
@@ -78,7 +82,7 @@ YouTube e Instagram pueden bloquear lecturas desde centros de datos. Para los cu
 - Si la cuenta requiere MFA, el centro no acepta una sesión con nivel inferior y devuelve al flujo de acceso principal.
 - La excepción `?auth=demo` solo funciona en `localhost` o `127.0.0.1` para pruebas automatizadas.
 - No se incluyen secretos ni credenciales en la aplicación. La anon key pública existente solo inicializa Supabase Auth; RLS y el perfil controlan acceso.
-- No hay escrituras externas. Las decisiones demo viven en `localStorage` y se pueden restaurar.
+- Las decisiones demo viven en `localStorage` y se pueden restaurar. La única escritura externa preparada es un borrador GHL detrás de una bandera server-side y aprobación humana identificable; la UI demo no la dispara.
 - Las corridas de agentes también viven en una clave local específica y pueden eliminarse sin tocar datos de Empresa OS.
 - `growth-agent-run` acepta JWT de un administrador activo o autenticación interna de servicio; nunca devuelve claves, tokens ni prompts internos.
 - El servidor limita tamaños, normaliza la respuesta a un esquema fijo y rechaza agentes desconocidos.
@@ -86,6 +90,8 @@ YouTube e Instagram pueden bloquear lecturas desde centros de datos. Para los cu
 - El endpoint de preparación exige JWT de usuario, perfil activo y rol `admin`; solo devuelve booleanos derivados y nombres de requisitos, nunca valores de entorno.
 - `configured` significa exclusivamente “variables presentes”. No se presenta como conexión probada ni habilita publicación.
 - Ningún estado de publicación, conexión o ejecución real se infiere desde la presencia de configuración.
+- El token GHL y el Location ID solo se leen en el servidor. El resumen devuelve conteos y estados, nunca contactos, mensajes, contenido, IDs remotos o secretos.
+- El adaptador GHL usa destinos fijos, fuerza `status=draft`, no reintenta escrituras y declara siempre `publicationAuthorized: false`.
 
 ## Roles y modelos
 
@@ -104,7 +110,7 @@ El repositorio permite simular carga, contenido, vacío y error. Una falla conse
 | Adaptador | Responsabilidad | Condición antes de activarlo |
 |---|---|---|
 | Google Drive | Resolver archivo, versión y permisos de guiones/recursos | `GOOGLE_DRIVE_CLIENT_EMAIL`, `GOOGLE_DRIVE_PRIVATE_KEY`, `GOOGLE_DRIVE_ROOT_FOLDER_ID`; luego prueba de acceso mínimo y enlace estable |
-| Metricool | Leer calendario, programar y confirmar publicación/métricas | `METRICOOL_API_TOKEN`, `METRICOOL_USER_ID`, `METRICOOL_BLOG_ID`; luego idempotencia, zona horaria, confirmación de destino y rollback |
+| GHL | Leer Social Planner, métricas visibles, conversaciones, oportunidades y calendarios; crear únicamente borradores | `GHL_PRIVATE_INTEGRATION_TOKEN`, `GHL_LOCATION_ID`; opcionales `GHL_CALENDAR_ID` y `GHL_DRAFT_WRITES_ENABLED=true`. Permisos mínimos, prueba real de cada lectura y aprobación humana persistente. Publicación fuera de alcance |
 | Supabase Growth | Persistir semanas, decisiones, auditoría y aprendizajes | Esquema aprobado y versionado; `GROWTH_SUPABASE_ENABLED=true`, `GROWTH_SUPABASE_SCHEMA_VERSION`; luego RLS y pruebas por rol |
 
 La presencia de estas variables no activa llamadas de escritura. La primera integración real deberá agregar una prueba de lectura, registrar la respuesta del proveedor y mantener deshabilitada toda acción de salida hasta completar ese control.
@@ -123,7 +129,7 @@ Esto permite ensayar el sistema sin fingir publicación, métricas o almacenamie
 ## Riesgos conocidos
 
 - La primera entrega usa datos demo y no demuestra la calidad de una integración real.
-- Los agentes razonan sobre el brief y snapshot entregados. Pueden recibir la investigación pública ya recolectada por el servidor, pero no navegan por su cuenta ni consultan Metricool, Drive, conversaciones o analítica privada.
+- Los agentes razonan sobre el brief y snapshot entregados. Pueden recibir investigación pública o resúmenes GHL ya recolectados por el servidor, pero no navegan por su cuenta, no consultan proveedores directamente y no reciben conversaciones, contactos ni PII.
 - El score automático verifica forma y cautelas mínimas; no sustituye la revisión humana del contenido.
 - El almacenamiento local no sirve como fuente de verdad multiusuario.
 - La exportación manual es una transferencia controlada, no una integración ni una autorización para publicar.

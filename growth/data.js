@@ -66,7 +66,7 @@
         { id: 'approval', order: 5, title: 'Decidir las piezas pendientes', detail: 'Aprobar o devolver con una razón concreta.', owner: 'Nicolás', view: 'approval', status: 'pending', calculated: 'approval' },
         { id: 'quality', order: 6, title: 'Cerrar hallazgos del Consejo', detail: 'Ninguna entrega sale con controles abiertos.', owner: 'Consejo de calidad', view: 'quality', status: 'pending', calculated: 'quality' },
         { id: 'connections', order: 7, title: 'Revisar conexiones externas', detail: 'Confirmar qué está verificado y qué exige configuración.', owner: 'Arquitectura', view: 'today', status: 'blocked', calculated: 'connections' },
-        { id: 'handoff', order: 8, title: 'Preparar la entrega semanal', detail: 'Exportar el paquete manual mientras Metricool y Drive no estén activos.', owner: 'Orquestador', view: 'calendar', status: 'pending' },
+        { id: 'handoff', order: 8, title: 'Preparar la entrega semanal', detail: 'Exportar el paquete manual mientras GHL y Drive no tengan lecturas verificadas.', owner: 'Orquestador', view: 'calendar', status: 'pending' },
         { id: 'learning', order: 9, title: 'Registrar la decisión de aprendizaje', detail: 'Dejar explícito qué repetir, detener o probar después.', owner: 'Analítica', view: 'learning', status: 'pending' }
       ]
     },
@@ -94,8 +94,8 @@
       { id: 'approval', label: 'Aprobación', verb: 'Decidir', count: 2, status: 'attention', owner: 'Nicolás', sla: 'Jueves 16:00', detail: 'Revisión humana de precisión, marca, riesgo y prioridad.' },
       { id: 'quality', label: 'Consejo de calidad', verb: 'Verificar', count: 3, status: 'attention', owner: 'Consejo de calidad', sla: 'Jueves 17:00', detail: 'Controles independientes antes de autorizar calendario o entrega.' },
       { id: 'calendar', label: 'Calendario', verb: 'Programar', count: 30, status: 'planned', owner: 'Orquestador', sla: 'Viernes 09:00', detail: 'Distribución demo adaptada por plataforma, sin conexión de publicación.' },
-      { id: 'publish', label: 'Publicación', verb: 'Distribuir', count: 0, status: 'planned', owner: 'Publicación multiplataforma', sla: 'Pendiente de Metricool', detail: 'Sin salidas reales: Metricool no está configurado.' },
-      { id: 'metrics', label: 'Métricas', verb: 'Medir', count: 0, status: 'planned', owner: 'Analítica y aprendizaje', sla: 'Pendiente de Metricool', detail: 'La muestra es ficticia; no hay ingestión automática de resultados.' },
+      { id: 'publish', label: 'Publicación', verb: 'Distribuir', count: 0, status: 'planned', owner: 'Publicación multiplataforma', sla: 'Publicación bloqueada', detail: 'GHL puede habilitar borradores tras aprobación; esta aplicación no publica.' },
+      { id: 'metrics', label: 'Métricas', verb: 'Medir', count: 0, status: 'planned', owner: 'Analítica y aprendizaje', sla: 'Pendiente de lectura GHL', detail: 'La muestra es ficticia hasta que GHL confirme lecturas reales.' },
       { id: 'learning', label: 'Aprendizaje', verb: 'Reinvertir', count: 6, status: 'attention', owner: 'Gerencia de crecimiento', sla: 'Domingo 18:00', detail: 'Decisiones comprobables que alimentan la próxima estrategia.' }
     ],
     teams: [
@@ -269,7 +269,7 @@
       { id: 'supabase-auth', name: 'Supabase · acceso', purpose: 'Sesión privada y permisos', status: 'unverified', action: 'Se verifica al entrar con una cuenta administradora.' },
       { id: 'supabase-growth', name: 'Supabase · datos Growth', purpose: 'Persistencia, auditoría y aprendizaje', status: 'not_configured', action: 'Crear el esquema versionado y activar el adaptador de Growth.' },
       { id: 'drive', name: 'Google Drive', purpose: 'Guiones, recursos y entregables', status: 'not_configured', action: 'Agregar la cuenta de servicio y carpeta raíz en Vercel.' },
-      { id: 'metricool', name: 'Metricool', purpose: 'Calendario, publicación y métricas', status: 'not_configured', action: 'Agregar token, usuario y blog de Metricool en Vercel.' }
+      { id: 'ghl', name: 'GHL', purpose: 'Social Planner, métricas, conversaciones, leads y calendario', status: 'not_configured', action: 'Configurar Private Integration Token y Location ID solo en el servidor. Publicación bloqueada.' }
     ]
   };
 
@@ -382,7 +382,7 @@
     },
     contracts: {
       repository: ['getSnapshot()', 'updatePieceStatus(pieceId, status)', 'updateQaCheck(reviewerId, status)', 'updateFirstDayStep(stepId, status)', 'updateSignalDecision(signalId, decision)', 'reset()'],
-      futureAdapters: ['GoogleDriveRepository', 'MetricoolRepository', 'SupabaseGrowthRepository']
+      futureAdapters: ['GoogleDriveRepository', 'GhlGrowthRepository', 'SupabaseGrowthRepository']
     }
   };
 })();

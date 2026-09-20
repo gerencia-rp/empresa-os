@@ -1038,7 +1038,16 @@ Cuando arranques una sesión en este repo:
 
 ---
 
-*Última actualización: 26 Ago 2026 — contratos v0.11 certificados; D-025 vigente; Luxury Deal Studio desplegado; JARVIS con controles vivos de ocupación/linaje; auditoría operativa en curso*
+*Última actualización: 20 Sep 2026 — D-026 agrega GHL como fuente de registro prevista de Growth; publicación permanece bloqueada*
+
+## Growth Command · GHL como fuente de registro — 20 Sep 2026
+
+- D-026: GHL reemplaza a Metricool como fuente de registro prevista para Social Planner, métricas, conversaciones, oportunidades y calendario de `/viral` y `/growth`. Decisión detallada en `docs/ADR-021-GHL-GROWTH-SYSTEM-OF-RECORD.md`.
+- El estado GHL se calcula exclusivamente en servidor. `configured` solo significa variables presentes; `verified` requiere una lectura real. Nunca devolver token, Location ID, PII, mensajes, contenido o IDs remotos al navegador.
+- El adaptador usa una base URL fija y una Private Integration de subcuenta. Las lecturas fallan por capacidad sin inventar ceros.
+- La única escritura permitida por contrato es crear `status=draft`, con `GHL_DRAFT_WRITES_ENABLED=true`, administrador autenticado y aprobación humana identificable. Las escrituras no se reintentan automáticamente.
+- No existe endpoint de programar o publicar. `publicationAuthorized` permanece `false` incluso con GHL verificado. Una futura publicación exige otra decisión arquitectónica y auditoría persistente.
+- Radar conserva investigación pública; GHL Social Listening es referencia manual mientras no exista una API documentada e implementada.
 
 ## Liberación operativa Jarvis — 29 Ago 2026
 

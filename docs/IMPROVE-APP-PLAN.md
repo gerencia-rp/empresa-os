@@ -34,7 +34,7 @@
 | 24-ago-2026 | 8 | Objetivos: llamadas acotadas, estado profundo visible, LCP <2.5s, INP <200ms, CLS <0.1 | Son límites operables y medibles. |
 | 03-sep-2026 | Growth closure | Convertir `/viral` y `/growth` de tablero descriptivo a jornada guiada | El CEO necesita saber qué hacer hoy y qué sigue bloqueado, no reconstruir el proceso desde módulos separados. |
 | 03-sep-2026 | Growth closure | Separar `verificado`, `configurado`, `no configurado` y `demo` | La presencia de una variable o un estado ficticio no demuestra que un proveedor opere. |
-| 03-sep-2026 | Growth closure | Mantener publicación deshabilitada y ofrecer entrega manual marcada | Metricool y Drive no tienen credenciales disponibles; el producto debe degradar con honestidad. |
+| 03-sep-2026 | Growth closure | Mantener publicación deshabilitada y ofrecer entrega manual marcada | GHL y Drive necesitan lecturas verificadas; el producto debe degradar con honestidad. |
 | 04-sep-2026 | Growth agents | Ejecutar nueve agentes reales sobre un brief común y cerrar con el Consejo de Calidad | Permite comprobar entregables y método sin fingir conexiones, publicación ni datos en vivo. |
 
 ## Growth Command closure — 03-sep-2026

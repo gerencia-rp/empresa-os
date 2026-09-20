@@ -26,7 +26,7 @@
         operatingConstraints: {
           publicationAuthorized: false,
           humanApprovalRequired: true,
-          metricoolConnected: false,
+          ghlConnected: false,
           driveConnected: false,
           privateAnalyticsAvailable: false,
           instruction: 'Crear entregables nuevos desde research. No usar ni inferir el funnel, piezas, calendario, señales o métricas del escenario demo.'

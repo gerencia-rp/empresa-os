@@ -41,7 +41,7 @@
 | Idea | ICE (impact/confidence/ease) | Status |
 |---|---|---|
 | Prioridad automática basada en cuello de botella del embudo | 9/6/7 | pendiente |
-| Importar calendario de Metricool en modo lectura | 8/8/6 | pendiente |
+| Importar calendario de GHL en modo lectura | 8/8/6 | pendiente |
 | Vincular entregables de Google Drive | 8/7/5 | pendiente |
 | Registrar aprendizajes aprobados en Supabase | 9/7/5 | pendiente |
 | Medir hallazgos previos frente a retrabajo posterior del consejo de calidad | 9/6/6 | pendiente |

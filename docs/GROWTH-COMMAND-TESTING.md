@@ -23,6 +23,8 @@ La prueba debe ejecutarse con Node 24.x y Chrome disponible. El script no usa cr
 
 `npm run test:growth:readiness` comprueba que el verificador server-side distingue configuración ausente/presente y que su respuesta no refleja ningún valor secreto.
 
+`npm run test:growth:ghl` verifica con respuestas controladas las lecturas de Social Planner, conversaciones, oportunidades y calendarios; comprueba que solo se devuelven agregados sanitizados, que ninguna credencial o ID remoto sale del adaptador y que una escritura se fuerza a `draft`, requiere aprobación humana y nunca se reintenta automáticamente.
+
 `npm run test:growth:agents` prueba el endpoint de ejecución con una respuesta Anthropic controlada: autenticación interna, catálogo de nueve agentes, selección Opus/Haiku, structured output, normalización del contrato, score, rechazo de agente desconocido, rechazo sin autorización y ausencia de secretos.
 
 `npm run smoke:growth:agent -- management` hace una inferencia real y muestra únicamente agente, proveedor, modelo, score, dictamen, titular y duración. En modo Vercel usa `SUPABASE_SERVICE_ROLE_KEY` para el broker interno; fuera de Vercel admite `AI_GATEWAY_API_KEY`, `VERCEL_OIDC_TOKEN` o `ANTHROPIC_API_KEY`. Las credenciales deben inyectarse temporalmente y nunca guardarse ni imprimirse.
@@ -62,4 +64,5 @@ Se inspeccionan al menos:
 - revisar al menos dictamen, score, modelo, duración, entregables, evidencia, supuestos, riesgos y próximo paso de cada corrida;
 - confirmar que ningún agente afirma haber publicado, escrito datos o consultado una fuente externa no conectada;
 - confirmar que `/growth` sirve la misma versión y que los assets responden;
-- no declarar operativas Google Drive, Metricool o Supabase Growth.
+- no declarar operativas Google Drive, GHL o Supabase Growth sin una lectura real y fechada;
+- confirmar que el calendario muestra por separado borrador y publicación, ambos bloqueados en la experiencia demo.

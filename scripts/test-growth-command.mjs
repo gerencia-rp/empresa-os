@@ -114,7 +114,8 @@ try {
 
   await page.click('[data-view="calendar"]');
   assert.equal(await page.$eval('[data-action="export-week"]', node => node.disabled), false, 'La entrega manual debe poder exportarse');
-  assert.equal(await page.$eval('[aria-describedby="publish-disabled-reason"]', node => node.disabled), true, 'La publicación debe seguir bloqueada sin Metricool verificado');
+  assert.equal(await page.$eval('[aria-describedby="draft-disabled-reason"]', node => node.disabled), true, 'La escritura demo no debe crear borradores sin aprobación persistente');
+  assert.equal(await page.$eval('[aria-describedby="publish-disabled-reason"]', node => node.disabled), true, 'La publicación debe permanecer bloqueada aunque GHL esté configurado');
   assert.match(await page.$eval('.calendar-gate', node => node.innerText), /No configurado|No verificado/);
 
   if (process.env.GROWTH_SCREENSHOTS_DIR) {
