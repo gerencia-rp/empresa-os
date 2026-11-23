@@ -2,6 +2,19 @@
 
 Este archivo es la **memoria persistente** del proyecto para Claude (Claude Code, Claude Desktop, Cowork). Léelo siempre al iniciar una sesión. Mantenelo actualizado con cada decisión técnica importante.
 
+## 🎨 SKILL OBLIGATORIA — UI/UX PRO MAX (instalada 23-nov-2026) — USAR EN TODO TRABAJO DE INTERFAZ
+
+- **Instalada en `.claude/skills/`** (commiteada a la rama → vive con el repo, disponible en toda sesión de Claude Code/Desktop/Cowork sobre este proyecto). Bundle completo del plugin `ui-ux-pro-max` de NextLevelBuilder (7 skills): **`ui-ux-pro-max`** (la principal: 80 estilos, 194 paletas/perfiles de producto, 74 font pairings, 141 guías UX, 25 tipos de gráfica, 22 stacks), más `design-system`, `brand`, `design`, `ui-styling`, `banner-design`, `slides`.
+- **REGLA DURA: antes de diseñar, construir, revisar o arreglar CUALQUIER interfaz** (páginas, componentes, botones/modales/navbars/tablas/forms/charts, elección de color/tipografía/espaciado/layout, animación, responsive, accesibilidad, revisión de UI), **invocar la skill `ui-ux-pro-max`** y consultar su base con el motor de búsqueda:
+  ```bash
+  python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<consulta>" --domain <style|color|chart|product|ux|typography|icons|...> --max-results 3
+  # sistema de diseño completo para una pantalla:
+  python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<proyecto/pantalla>" --design-system -p "Empresa OS"
+  ```
+  Las prioridades del skill (1 Accesibilidad → 2 Touch/Interacción → 3 Performance → … contraste 4.5:1, touch 44×44, duraciones 150–300ms, tokens semánticos, SVG no emoji) son el checklist de calidad en cada cambio de UI.
+- **⚠ EL SISTEMA VISUAL DEL PROYECTO MANDA SOBRE LAS SUGERENCIAS DEL SKILL.** La skill es inteligencia de diseño para *decidir mejor*, NO una paleta que reemplace la nuestra. La fuente visual canónica sigue siendo **`ui/tokens.css`** (Orbital Command: azabache + cobalto/cian, espejo en `os/os.js` `#os-root`) y los **5 pilares** (datos reales nunca hardcode, estados carga/vacío/error, etc.). Usá el skill para patrones, jerarquía, UX, accesibilidad y charts; traducí sus recomendaciones a NUESTROS tokens — nunca pegues hex crudos ni paletas del skill en componentes.
+- Las otras 6 skills se auto-activan por su `description` cuando aplican (design-system para tokens, charts → ver también la regla dura de Chart.js más abajo, slides para presentaciones HTML, brand para voz/identidad, banner-design para creatividades, ui-styling para shadcn/Tailwind).
+
 ## ORBITAL COMMAND · SISTEMA VISUAL (25-ago-2026)
 
 - Empresa OS se expresa como **centro de mando ejecutivo**: fondo espacial profundo, paneles instrumentales, foco cian y luz cobalto para navegación y jerarquía.
