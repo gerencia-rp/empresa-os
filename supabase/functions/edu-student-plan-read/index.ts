@@ -18,7 +18,7 @@ serve(async (req: Request) => {
 
   try {
     const { token } = await req.json();
-    if (!token || typeof token !== 'string' || token.length > 256) {
+    if (typeof token !== 'string' || token.length < 8 || token.length > 256) {
       return json({ error: 'Token requerido' }, 400);
     }
 
@@ -35,8 +35,8 @@ serve(async (req: Request) => {
 
     if (inviteError || !invite) return json({ error: 'Invitación no encontrada' }, 404);
 
-    if (invite.expires_at && !invite.completed_at && new Date(invite.expires_at) < new Date()) {
-      return json({ error: 'Esta invitación expiró antes de completar el diagnóstico' }, 403);
+    if (invite.expires_at && (!Number.isFinite(Date.parse(invite.expires_at)) || Date.parse(invite.expires_at) <= Date.now())) {
+      return json({ error: 'Esta invitación expiró' }, 403);
     }
 
     if (!invite.result_plan_id) {
@@ -44,8 +44,8 @@ serve(async (req: Request) => {
     }
 
     const [{ data: plan, error: planError }, { data: tasks, error: tasksError }, { data: student }] = await Promise.all([
-      sb.from('edu_student_plans').select('*').eq('id', invite.result_plan_id).eq('student_id', invite.student_id).maybeSingle(),
-      sb.from('edu_student_plan_tasks').select('*').eq('plan_id', invite.result_plan_id).eq('student_id', invite.student_id).order('bloque_orden').order('paso_index'),
+      sb.from('edu_student_plans').select('id,student_id,mentorship_id,diagnostico,perfil,bloques_ids,modo,status,created_at,updated_at').eq('id', invite.result_plan_id).eq('student_id', invite.student_id).maybeSingle(),
+      sb.from('edu_student_plan_tasks').select('id,plan_id,student_id,bloque_id,bloque_etapa,bloque_subetapa,bloque_orden,paso_index,paso_text,completed,completed_at,created_at').eq('plan_id', invite.result_plan_id).eq('student_id', invite.student_id).order('bloque_orden').order('paso_index'),
       sb.from('edu_students').select('full_name').eq('id', invite.student_id).maybeSingle()
     ]);
 
@@ -63,3 +63,4 @@ serve(async (req: Request) => {
     return json({ error: 'No se pudo cargar el plan' }, 500);
   }
 });
+

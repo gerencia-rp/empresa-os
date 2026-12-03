@@ -46,10 +46,11 @@ serve(async (req: Request) => {
   if (req.method !== 'POST') return json({ error: 'método no permitido' }, 405);
   try {
     const { token } = await req.json();
-    if (!token) return json({ error: 'token requerido' }, 400);
+    if (typeof token !== 'string' || token.length < 8 || token.length > 256) return json({ error: 'token requerido' }, 400);
     const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     const { data: invite, error: inviteError } = await sb.from('edu_diagnostic_invites').select('*').eq('token', token).maybeSingle();
     if (inviteError || !invite) return json({ error: 'invitación no encontrada' }, 404);
+    if (invite.expires_at && (!Number.isFinite(Date.parse(invite.expires_at)) || Date.parse(invite.expires_at) <= Date.now())) return json({ error: 'Link expirado' }, 403);
     if (!invite.completed_at || !invite.answers) return json({ error: 'el diagnóstico todavía no está completo' }, 409);
     if (!invite.student_id || !invite.mentorship_id) return json({ error: 'invitación sin estudiante o mentoría' }, 422);
     if (invite.result_plan_id) return json({ ok: true, plan_id: invite.result_plan_id, already: true });
@@ -80,3 +81,4 @@ serve(async (req: Request) => {
     return json({ error: error instanceof Error ? error.message : String(error) }, 500);
   }
 });
+
