@@ -19,9 +19,10 @@ const CORS = {
 serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
 
+  if (req.method !== 'POST') return new Response(JSON.stringify({error:'Método no permitido'}), {status:405,headers:{...CORS,'content-type':'application/json'}});
   try {
     const { token, task_id, completed } = await req.json();
-    if (!token || !task_id || typeof completed !== 'boolean') {
+    if (typeof token !== 'string' || token.length < 8 || token.length > 256 || typeof task_id !== 'string' || !/^[0-9a-f-]{36}$/i.test(task_id) || typeof completed !== 'boolean') {
       return new Response(JSON.stringify({ error: 'token, task_id y completed requeridos' }), {
         status: 400, headers: { ...CORS, 'content-type': 'application/json' }
       });
@@ -44,7 +45,7 @@ serve(async (req: Request) => {
       });
     }
 
-    if (invite.expires_at && new Date(invite.expires_at) < new Date()) {
+    if (invite.expires_at && (!Number.isFinite(Date.parse(invite.expires_at)) || Date.parse(invite.expires_at) <= Date.now())) {
       return new Response(JSON.stringify({ error: 'Link expirado' }), {
         status: 403, headers: { ...CORS, 'content-type': 'application/json' }
       });
@@ -64,7 +65,7 @@ serve(async (req: Request) => {
     }
 
     // Seguridad: la tarea tiene que ser del estudiante de la invitación
-    if (task.student_id !== invite.student_id) {
+    if (!invite.completed_at || !invite.result_plan_id || task.student_id !== invite.student_id || task.plan_id !== invite.result_plan_id) {
       return new Response(JSON.stringify({ error: 'Esta tarea no es tuya' }), {
         status: 403, headers: { ...CORS, 'content-type': 'application/json' }
       });
@@ -78,6 +79,8 @@ serve(async (req: Request) => {
     const { error: upErr } = await sb
       .from('edu_student_plan_tasks')
       .update(update)
+      .eq('student_id', invite.student_id)
+      .eq('plan_id', invite.result_plan_id)
       .eq('id', task_id);
 
     if (upErr) {
@@ -95,3 +98,4 @@ serve(async (req: Request) => {
     });
   }
 });
+
