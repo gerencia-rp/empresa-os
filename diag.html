@@ -88,6 +88,7 @@ let QUESTIONS = [];
 let CURRENT_INDEX = 0;
 let ANSWERS = {};
 let INVITE = null;
+let INVITE_TOKEN = null;
 
 // Preguntas IDÉNTICAS a las del mentor (FM_DIAG_QUESTIONS en education.js).
 // MANTENER SINCRONIZADO con education.js — si cambia una, cambian las dos.
@@ -488,19 +489,14 @@ async function init() {
   const token = sp.get('t');
   if (!token) return showInvalid('Falta el token en el link.');
 
-  // SELECT directo sin JOIN (el join puede fallar por RLS de edu_students)
-  const { data: invite, error } = await sb
-    .from('edu_diagnostic_invites')
-    .select('*')
-    .eq('token', token)
-    .maybeSingle();
-
+  const { data: payload, error } = await sb.rpc('edu_invitacion_por_token', {p_token: token});
+  const invite = payload?.invitacion;
   if (error) {
     console.error('[diag] select error:', error);
-    return showInvalid(`Error de DB: ${error.message}\n\nCódigo: ${error.code}`);
+    return showInvalid('No se pudo verificar el enlace. Reintenta o pide uno nuevo a tu mentor.');
   }
   if (!invite) {
-    return showInvalid(`No encontré la invitación con este token.\n\nToken: ${token}\n\nPedile a tu mentor que genere un link nuevo.`);
+    return showInvalid('El enlace no está disponible o expiró. Pedile a tu mentor un link nuevo.');
   }
   if (invite.expires_at && new Date(invite.expires_at) < new Date()) return showInvalid('Este link expiró. Pedile a tu mentor uno nuevo.');
   // Si ya completó → redirigir al portal de tareas
@@ -510,6 +506,7 @@ async function init() {
   }
 
   INVITE = invite;
+  INVITE_TOKEN = token;
 
   // Cargar nombre del estudiante por separado (puede fallar sin romper el flujo)
   if (invite.student_id) {
@@ -662,11 +659,7 @@ async function finish() {
   document.getElementById('btn-next').textContent = '🤖 Armando tu plan...';
 
   // 1) Guardar respuestas en la invitación
-  const payload = {
-    answers: ANSWERS,
-    completed_at: new Date().toISOString()
-  };
-  const { error } = await sb.from('edu_diagnostic_invites').update(payload).eq('id', INVITE.id);
+  const { error } = await sb.rpc('edu_responder_por_token', {p_token: INVITE_TOKEN, p_answers: ANSWERS});
   if (error) {
     alert('Error guardando: ' + error.message);
     document.getElementById('btn-next').disabled = false;
